@@ -1,15 +1,8 @@
-import { Button } from "@/components/ui/button";
-import Logout from "@/module/auth/components/logout";
+import { redirect } from "next/navigation";
 import { requireAuth } from "@/module/auth/utils/auth-utils";
 import Image from "next/image";
 
 export default async function Home() {
   await requireAuth();
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <Logout>
-        <Button>Logout</Button>
-      </Logout>
-    </div>
-  );
+  return redirect('/dashboard');
 }
