@@ -4,6 +4,39 @@ import {auth} from '@/lib/auth';
 import {headers} from 'next/headers';
 import { Octokit } from "octokit";
 import prisma from "@/lib/db";
+
+export async function getContributionStats(){
+    try {
+        const session = await auth.api.getSession({
+            headers: await headers(),
+        });
+        if(!session?.user){
+            throw new Error("Unauthorized");
+        }
+        const token = await getGithubToken();
+        const octokit = new Octokit({auth: token});
+
+        const {data: user} = await octokit.rest.users.getAuthenticated();
+        const username = user.login;
+        const calender = await fetchUserContribution(token, username);
+        if(!calender){
+            return null;
+        }
+        const contribution = calender.weeks.flatMap((week: any)=>week.contributionDays.map((day: any)=>({
+            date: day.date,
+            count: day.contributionCount,
+            level: Math.min(4, Math.floor(day.contributionCount/3)),
+        })))
+        return {
+            contributions: contribution,
+            totalContributions: calender.totalContributions
+        }
+    } catch (error) {
+        console.error("Error fetching contribution stats:", error);
+        throw error;
+    }
+}
+
 export async function getUserContributionData(){
     try {
         const session = await auth.api.getSession({
