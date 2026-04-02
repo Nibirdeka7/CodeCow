@@ -40,7 +40,7 @@ export async function fetchUserContribution(token: string, username:string){
                     weeks{
                         contributionDays{
                             contributionCount
-                            data
+                            date
                             color
                         }
                     }
@@ -57,7 +57,7 @@ export async function fetchUserContribution(token: string, username:string){
                     weeks: {
                         contributionDays: {
                             contributionCount: number;
-                            data: string;
+                            date: string;
                             color: string;
                         }[];
                     }[];
